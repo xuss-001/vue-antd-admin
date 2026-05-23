@@ -20,8 +20,8 @@ const goodsList = Mock.mock({
 Mock.mock(RegExp(`${process.env.VUE_APP_API_BASE_URL}/goods` + '.*'),'get', ({url}) => {
   const params = parseUrlParams(decodeURI(url))
   let {page, pageSize} = params
-  page = eval(page) - 1 || 0
-  pageSize = eval(pageSize) || 10
+  page = parseInt(page, 10) - 1 || 0
+  pageSize = parseInt(pageSize, 10) || 10
   delete params.page
   delete params.pageSize
   let result = goodsList.list.filter(item => {

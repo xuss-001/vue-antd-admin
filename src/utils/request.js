@@ -148,10 +148,11 @@ function parseUrlParams(url) {
   if (!paramsStr) {
     return params
   }
-  const paramsArr = paramsStr.replace(/&|=/g, ' ').split(' ')
-  for (let i = 0; i < paramsArr.length / 2; i++) {
-    const value = paramsArr[i * 2 + 1]
-    params[paramsArr[i * 2]] = value === 'true' ? true : (value === 'false' ? false : value)
+  const paramsArr = paramsStr.split('&')
+  for (const param of paramsArr) {
+    const [key, ...valueParts] = param.split('=')
+    const value = valueParts.join('=')
+    params[key] = value === 'true' ? true : (value === 'false' ? false : value)
   }
   return params
 }
