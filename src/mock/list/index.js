@@ -16,10 +16,13 @@ const source = Mock.mock({
 })
 
 Mock.mock(RegExp(`${process.env.VUE_APP_API_BASE_URL}/list` + '.*'),'get', ({url}) => {
-  const params = parseUrlParams(decodeURI(url))
+  const params = parseUrlParams(url)
   let {page, pageSize} = params
-  page = parseInt(page, 10) - 1 || 0
-  pageSize = parseInt(pageSize, 10) || 10
+  page = parseInt(page, 10)
+  pageSize = parseInt(pageSize, 10)
+  page = isNaN(page) || page < 1 ? 1 : page
+  pageSize = isNaN(pageSize) || pageSize < 1 ? 10 : (pageSize > 100 ? 100 : pageSize)
+  page = page - 1
 
   delete params.page
   delete params.pageSize

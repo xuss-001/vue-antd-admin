@@ -152,7 +152,13 @@ function parseUrlParams(url) {
   for (const param of paramsArr) {
     const [key, ...valueParts] = param.split('=')
     const value = valueParts.join('=')
-    params[key] = value === 'true' ? true : (value === 'false' ? false : value)
+    try {
+      const decodedKey = decodeURIComponent(key)
+      const decodedValue = decodeURIComponent(value)
+      params[decodedKey] = decodedValue === 'true' ? true : (decodedValue === 'false' ? false : decodedValue)
+    } catch (e) {
+      params[key] = value === 'true' ? true : (value === 'false' ? false : value)
+    }
   }
   return params
 }
