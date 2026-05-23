@@ -76,7 +76,7 @@
 <script>
 import CommonLayout from '@/layouts/CommonLayout'
 import {login, getRoutesConfig} from '@/services/user'
-import {setAuthorization} from '@/utils/request'
+import {setAuthorization, removeAuthorization} from '@/utils/request'
 import {loadRoutes} from '@/utils/routerUtil'
 import {mapMutations} from 'vuex'
 
@@ -96,7 +96,31 @@ export default {
     }
   },
   methods: {
-    ...mapMutations('account', ['setUser', 'setPermissions', 'setRoles']),
+    ...mapMutations('account', ['setUser', 'setPermissions', 'setRoles', 'clearAll']),
+    parseError(err) {
+      let message = '请求失败，请稍后重试'
+      if (!err.response) {
+        if (err.code === 'ECONNABORTED' && err.message.indexOf('timeout') !== -1) {
+          message = '请求超时，请检查网络连接或稍后重试'
+        } else {
+          message = '网络连接失败，请检查网络设置'
+        }
+      } else {
+        const status = err.response.status
+        if (status >= 500) {
+          message = `服务器错误 (${status})，请稍后重试`
+        } else if (status === 401) {
+          message = '用户名或密码错误'
+        } else if (status === 403) {
+          message = '无访问权限，请联系管理员'
+        } else if (status === 404) {
+          message = '请求的接口不存在'
+        } else {
+          message = `请求失败 (${status})`
+        }
+      }
+      return message
+    },
     onSubmit (e) {
       e.preventDefault()
       this.form.validateFields((err) => {
@@ -107,8 +131,9 @@ export default {
           const password = this.form.getFieldValue('password')
           login(name, password).then(this.afterLogin).catch(err => {
             this.logging = false
-            this.error = '登录失败，请检查网络连接或稍后重试'
-            this.$message.error('登录请求失败，请检查网络')
+            const errorMsg = this.parseError(err)
+            this.error = errorMsg
+            this.$message.error(errorMsg)
             console.error('登录请求异常:', err)
           })
         }
@@ -130,8 +155,11 @@ export default {
           this.$router.push('/dashboard/workplace')
           this.$message.success(loginRes.message, 3)
         }).catch(err => {
-          this.error = '获取路由配置失败，请刷新页面重试'
-          this.$message.error('获取路由配置失败')
+          this.clearAll()
+          removeAuthorization()
+          const errorMsg = this.parseError(err)
+          this.error = `登录成功但加载配置失败：${errorMsg}`
+          this.$message.error('加载用户配置失败，请重新登录')
           console.error('获取路由配置异常:', err)
         })
       } else {
