@@ -33,7 +33,7 @@ export default {
   },
   methods: {
     logout() {
-      logout()
+      logout(this.$store)
       this.$router.push('/login')
     }
   }

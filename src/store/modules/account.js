@@ -71,6 +71,16 @@ export default {
     setRoutesConfig(state, routesConfig) {
       state.routesConfig = routesConfig
       localStorage.setItem(process.env.VUE_APP_ROUTES_KEY, JSON.stringify(routesConfig))
+    },
+    clearAll(state) {
+      state.user = undefined
+      state.permissions = null
+      state.roles = null
+      state.routesConfig = null
+      localStorage.removeItem(process.env.VUE_APP_USER_KEY)
+      localStorage.removeItem(process.env.VUE_APP_PERMISSIONS_KEY)
+      localStorage.removeItem(process.env.VUE_APP_ROLES_KEY)
+      localStorage.removeItem(process.env.VUE_APP_ROUTES_KEY)
     }
   }
 }

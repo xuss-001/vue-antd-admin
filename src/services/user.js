@@ -21,10 +21,10 @@ export async function getRoutesConfig() {
 /**
  * 退出登录
  */
-export function logout() {
-  localStorage.removeItem(process.env.VUE_APP_ROUTES_KEY)
-  localStorage.removeItem(process.env.VUE_APP_PERMISSIONS_KEY)
-  localStorage.removeItem(process.env.VUE_APP_ROLES_KEY)
+export function logout(store) {
+  if (store) {
+    store.commit('account/clearAll')
+  }
   removeAuthorization()
 }
 export default {

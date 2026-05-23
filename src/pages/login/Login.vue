@@ -102,9 +102,15 @@ export default {
       this.form.validateFields((err) => {
         if (!err) {
           this.logging = true
+          this.error = ''
           const name = this.form.getFieldValue('name')
           const password = this.form.getFieldValue('password')
-          login(name, password).then(this.afterLogin)
+          login(name, password).then(this.afterLogin).catch(err => {
+            this.logging = false
+            this.error = '登录失败，请检查网络连接或稍后重试'
+            this.$message.error('登录请求失败，请检查网络')
+            console.error('登录请求异常:', err)
+          })
         }
       })
     },
@@ -123,6 +129,10 @@ export default {
           loadRoutes(routesConfig)
           this.$router.push('/dashboard/workplace')
           this.$message.success(loginRes.message, 3)
+        }).catch(err => {
+          this.error = '获取路由配置失败，请刷新页面重试'
+          this.$message.error('获取路由配置失败')
+          console.error('获取路由配置异常:', err)
         })
       } else {
         this.error = loginRes.message
